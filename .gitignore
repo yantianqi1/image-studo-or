@@ -1,0 +1,10 @@
+.env
+.DS_Store
+data/db/*
+data/images/*
+data/logs/*
+!data/db/.gitkeep
+!data/images/.gitkeep
+!data/logs/.gitkeep
+/server
+*.log

@@ -1,0 +1,143 @@
+<!doctype html>
+<html lang="zh-CN">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>AI 生图工作台</title>
+    <link rel="stylesheet" href="/styles.css?v=20260519-1" />
+  </head>
+  <body>
+    <main class="shell">
+      <section class="workspace">
+        <header class="topbar">
+          <div>
+            <p class="eyebrow">NewAPI 异步生图任务</p>
+            <h1>AI 生图工作台</h1>
+          </div>
+          <div class="run-state" id="runState">待命</div>
+        </header>
+
+        <form id="studioForm" class="studio-form">
+          <section class="band">
+            <div class="field-grid">
+              <label>NewAPI 地址<input id="apiBase" name="apiBase" value="https://api2.opcl.cloud/v1" autocomplete="off" /></label>
+              <label>NewAPI 密钥<input id="apiKey" name="apiKey" type="password" autocomplete="off" /></label>
+              <label>模型名<input id="model" name="model" value="openai/gpt-5.4-image-2" autocomplete="off" /></label>
+            </div>
+            <div class="inline-row">
+              <button class="secondary" id="loadModels" type="button">拉取模型</button>
+              <select id="modelSelect" aria-label="模型列表"></select>
+            </div>
+          </section>
+
+          <section class="band">
+            <div class="tabs" role="tablist">
+              <button class="tab active" type="button" data-mode="txt2img">文生图</button>
+              <button class="tab" type="button" data-mode="img2img">图生图</button>
+              <button class="tab" type="button" data-mode="edit">图片编辑</button>
+            </div>
+            <input id="mode" name="mode" type="hidden" value="txt2img" />
+            <label class="prompt-field">提示词<textarea id="prompt" name="prompt" rows="8"></textarea></label>
+            <div class="image-band" id="imageBand">
+              <label>上传图片<input id="imageInput" type="file" accept="image/*" multiple /></label>
+              <div class="thumb-strip" id="thumbStrip"></div>
+            </div>
+          </section>
+
+          <section class="band">
+            <div class="param-grid">
+              <label>画面比例<select id="aspectRatio">
+                <option value="1:1" selected>1:1</option>
+                <option value="2:3">2:3</option>
+                <option value="3:2">3:2</option>
+                <option value="3:4">3:4</option>
+                <option value="4:3">4:3</option>
+                <option value="4:5">4:5</option>
+                <option value="5:4">5:4</option>
+                <option value="9:16">9:16</option>
+                <option value="16:9">16:9</option>
+                <option value="21:9">21:9</option>
+              </select></label>
+              <label>图像规格<select id="imageSize">
+                <option value="1K" selected>1K</option>
+                <option value="2K">2K</option>
+                <option value="4K">4K</option>
+              </select></label>
+              <label>图像尺寸<select id="size">
+                <option value="1024x1024" selected>1024x1024</option>
+                <option value="1024x1536">1024x1536</option>
+                <option value="1536x1024">1536x1024</option>
+                <option value="2048x2048">2048x2048</option>
+                <option value="2048x1152">2048x1152</option>
+                <option value="3840x2160">3840x2160</option>
+                <option value="2160x3840">2160x3840</option>
+                <option value="auto">auto</option>
+              </select></label>
+              <label>质量等级<select id="quality">
+                <option value="low" selected>low</option>
+                <option value="medium">medium</option>
+                <option value="high">high</option>
+                <option value="auto">auto</option>
+              </select></label>
+              <label>背景模式<select id="background">
+                <option value="auto" selected>auto</option>
+                <option value="opaque">opaque</option>
+              </select></label>
+              <label>输出格式<select id="outputFormat">
+                <option value="png" selected>png</option>
+                <option value="jpeg">jpeg</option>
+                <option value="webp">webp</option>
+              </select></label>
+              <label>压缩质量<input id="outputCompression" type="number" value="100" min="0" max="100" step="1" list="compressionPresets" /></label>
+              <label>审核级别<select id="moderation">
+                <option value="low" selected>low</option>
+                <option value="auto">auto</option>
+              </select></label>
+              <label>最大令牌数<input id="maxTokens" type="number" value="12000" min="1" list="maxTokenPresets" /></label>
+              <label>生成张数<input id="n" type="number" value="1" min="1" max="4" list="countPresets" /></label>
+              <label>用户标识<input id="user" autocomplete="off" /></label>
+            </div>
+            <datalist id="compressionPresets">
+              <option value="0"></option>
+              <option value="25"></option>
+              <option value="50"></option>
+              <option value="75"></option>
+              <option value="100"></option>
+            </datalist>
+            <datalist id="maxTokenPresets">
+              <option value="1024"></option>
+              <option value="2048"></option>
+              <option value="4096"></option>
+              <option value="8192"></option>
+              <option value="12000"></option>
+            </datalist>
+            <datalist id="countPresets">
+              <option value="1"></option>
+              <option value="2"></option>
+              <option value="3"></option>
+              <option value="4"></option>
+            </datalist>
+            <label class="json-field">自定义图片参数 JSON<textarea id="customConfig" rows="5" spellcheck="false"></textarea></label>
+            <button class="primary" id="submitTask" type="submit">生成</button>
+          </section>
+        </form>
+      </section>
+
+      <aside class="result-panel">
+        <section class="metric-band">
+          <div><span>任务编号</span><strong id="taskId">-</strong></div>
+          <div><span>状态</span><strong id="taskStatus">-</strong></div>
+          <div><span>已等待</span><strong id="elapsed">0 秒</strong></div>
+        </section>
+        <section class="usage-band">
+          <div><span>输入令牌</span><strong id="inputTokens">0</strong></div>
+          <div><span>输出令牌</span><strong id="outputTokens">0</strong></div>
+          <div><span>总令牌</span><strong id="totalTokens">0</strong></div>
+        </section>
+        <pre id="errorBox" class="error-box"></pre>
+        <section id="gallery" class="gallery"></section>
+      </aside>
+    </main>
+    <script type="module" src="/js/app.js?v=20260519-1"></script>
+  </body>
+</html>

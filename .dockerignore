@@ -1,0 +1,13 @@
+.git
+.env
+.DS_Store
+/server
+data/db/*
+data/images/*
+data/logs/*
+!data/db/.gitkeep
+!data/images/.gitkeep
+!data/logs/.gitkeep
+*.log
+tmp
+dist
