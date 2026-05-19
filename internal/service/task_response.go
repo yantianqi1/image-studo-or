@@ -15,7 +15,7 @@ func (s *TaskService) BuildTaskResponse(task model.Task) (model.TaskResponse, er
 		Status:    task.Status,
 		CreatedAt: util.FormatTime(task.CreatedAt),
 		UpdatedAt: util.FormatTime(task.UpdatedAt),
-		ElapsedMS: elapsedMS(task.CreatedAt, task.UpdatedAt),
+		ElapsedMS: responseElapsedMS(task, time.Now().UTC()),
 		Model:     task.Model,
 	}
 	if task.Status == model.TaskSuccess {
@@ -103,9 +103,13 @@ func parseStoredImagePaths(raw string) []model.StoredImage {
 	return items
 }
 
-func elapsedMS(createdAt, updatedAt time.Time) int64 {
-	if updatedAt.Before(createdAt) {
+func responseElapsedMS(task model.Task, now time.Time) int64 {
+	endAt := task.UpdatedAt
+	if task.Status == model.TaskQueued || task.Status == model.TaskProcessing {
+		endAt = now
+	}
+	if endAt.Before(task.CreatedAt) {
 		return 0
 	}
-	return updatedAt.Sub(createdAt).Milliseconds()
+	return endAt.Sub(task.CreatedAt).Milliseconds()
 }
